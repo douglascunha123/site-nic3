@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cartinhas virtuais para Nic 🤍</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #eee;
+      font-family: 'Roboto', sans-serif;
+      background:
+        linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.95)),
+        url("https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .petalas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petala {
+      position: absolute;
+      top: -10%;
+      font-size: 18px;
+      animation: cair linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes cair {
+      to {
+        transform: translateY(120vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: 'Metal Mania', cursive;
+      font-size: 26px;
+      letter-spacing: 3px;
+      color: #b30000;
+      margin-bottom: 30px;
+      text-shadow: 0 0 12px rgba(179,0,0,0.6);
+    }
+
+    .cartas {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .carta {
+      background: rgba(10, 0, 0, 0.85);
+      border: 1px solid #8b0000;
+      padding: 22px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .carta:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(139,0,0,0.6);
+    }
+
+    .carta.aberta {
+      transform: scale(1.06);
+      box-shadow: 0 0 25px rgba(255,0,0,0.7);
+    }
+
+    .carta.vermelha { border-color: #8b0000; color: #ff4d4d; }
+    .carta.branca { border-color: #ddd; color: #fff; }
+    .carta.amarela { border-color: #d4af37; color: #ffd700; }
+
+    .carta.misterio {
+      border-style: dashed;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 5px rgba(255,255,255,0.2); }
+      50% { box-shadow: 0 0 15px rgba(255,255,255,0.6); }
+      100% { box-shadow: 0 0 5px rgba(255,255,255,0.2); }
+    }
+
+    .texto {
+      margin-top: 30px;
+      line-height: 1.7;
+      font-size: 16px;
+      opacity: 0;
+      animation: fadeIn 1.4s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    #final {
+      display: none;
+      margin-top: 40px;
+    }
+
+    @media (min-width: 768px) {
+      .container { max-width: 600px; }
+      .cartas { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="petalas"></div>
+
+  <!-- 🎧 Trilha -->
+  <audio id="trilha" loop preload="auto">
+    <source src="trilha.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container">
+    <h1>Nic, uma cartinha de amor interativa de seu baby</h1>
+
+    <div class="cartas">
+      <div class="carta" id="carta1" onclick="abrirCarta(1)">
+        🌹🤍 Uma rosa vermelha para minha gatinha
+      </div>
+
+      <div class="carta" id="carta2" onclick="abrirCarta(2)">
+        🤍🌹 Uma rosa branca a quem eu amo
+      </div>
+
+      <div class="carta" id="carta3" onclick="abrirCarta(3)">
+        💛🌹 Uma rosa amarela para mostrar meu amor por você, Nic
+      </div>
+
+      <div class="carta misterio" id="carta4" onclick="abrirCarta(4)">
+        🌑🌹 Próxima(s) rosa(s)... loading ⏳
+      </div>
+    </div>
+
+    <div id="conteudo"></div>
+
+    <div id="final">
+      <p class="texto">
+        Nic,<br><br>
+        Entre o silêncio e o barulho do mundo,<br>
+        eu escolhi você.<br><br>
+        Se tudo ruir,<br>
+        se tudo escurecer,<br>
+        ainda assim,<br>
+        é a sua mão que eu seguro.
+      </p>
+    </div>
+  </div>
+
+  <!-- 🤍 SEGREDO ESPECIAL -->
+  <div id="segredo" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.96);
+    color:#fff;
+    z-index:999;
+    padding:40px 20px;
+    text-align:center;
+    font-size:18px;
+    line-height:1.8;
+  ">
+    <p>
+      Nic,<br><br>
+      Se você chegou até aqui,<br>
+      é porque sente além do que aparece.<br><br>
+      Nem tudo que importa faz barulho.<br>
+      Algumas coisas só existem<br>
+      quando a gente insiste.<br><br>
+      E eu insisto em você.<br><br>
+      🤍
+    </p>
+
+    <button onclick="fecharSegredo()" style="
+      margin-top:30px;
+      padding:12px 26px;
+      background:#8b0000;
+      border:none;
+      color:white;
+      font-size:16px;
+      letter-spacing:1px;
+      cursor:pointer;
+    ">
+      voltar
+    </button>
+  </div>
+
+  <script>
+    const cliques = {};
+    let cartasAbertas = 0;
+    let trilhaIniciada = false;
+
+    function vibrar(padrao) {
+      if ("vibrate" in navigator) navigator.vibrate(padrao);
+    }
+
+    function iniciarTrilha() {
+      if (!trilhaIniciada) {
+        const audio = document.getElementById("trilha");
+        audio.volume = 0.45;
+        audio.play().catch(() => {});
+        trilhaIniciada = true;
+      }
+    }
+
+    function abrirCarta(id) {
+      iniciarTrilha();
+      vibrar([40, 30, 40]);
+
+      cliques[id] = (cliques[id] || 0) + 1;
+
+      if (cliques[id] < 3) {
+        mostrarTexto("Ainda não.");
+        vibrar([100]);
+        return;
+      }
+
+      if (!cliques[id + "_aberta"]) {
+        cliques[id + "_aberta"] = true;
+        cartasAbertas++;
+
+        const cartaEl = document.getElementById(`carta${id}`);
+        cartaEl.classList.add("aberta");
+
+        if (id === 1) cartaEl.classList.add("vermelha");
+        if (id === 2) cartaEl.classList.add("branca");
+        if (id === 3) cartaEl.classList.add("amarela");
+
+        vibrar([80, 40, 80]);
+      }
+
+      let texto = "";
+
+      switch (id) {
+        case 1:
+          texto = `Nic,<br><br>
+          Mesmo quando tudo parece distante,<br>
+          você sempre, de alguma forma, está perto de mim.`;
+          break;
+
+        case 2:
+          texto = `A vida é nossa.<br>
+          Do nosso jeito.<br>
+          Mesmo quando ninguém entende.`;
+          break;
+
+        case 3:
+          texto = `Eu confio em você.<br><br>
+          Confio no seu amor.<br>
+          E quero retribuir tudo isso.`;
+          break;
+
+        case 4:
+          document.body.style.transition = "background 2s";
+          document.body.style.background = "#000";
+
+          vibrar([300, 100, 300, 100, 300]);
+          document.querySelector("h1").innerText = "Ainda tem mais! ♥";
+
+          texto = `
+            Nic,<br><br>
+            Algumas rosas não se entregam de uma vez.<br><br>
+            Porque certas histórias<br>
+            se escrevem no tempo certo.<br><br>
+            E juntos estamos construindo nossa história<br>
+            dia após dia, do nosso jeito ♥.
+          `;
+          break;
+      }
+
+      mostrarTexto(texto);
+
+      if (cartasAbertas === 4) {
+        setTimeout(() => {
+          document.getElementById("final").style.display = "block";
+          vibrar([200, 80, 200, 80, 200]);
+        }, 1200);
+      }
+    }
+
+    function mostrarTexto(txt) {
+      document.getElementById("conteudo").innerHTML =
+        `<p class="texto">${txt}</p>`;
+    }
+
+    function criarPetala() {
+      const petala = document.createElement("div");
+      petala.className = "petala";
+      petala.innerText = "🌹";
+      petala.style.left = Math.random() * 100 + "vw";
+      petala.style.animationDuration = 6 + Math.random() * 6 + "s";
+      petala.style.fontSize = 14 + Math.random() * 16 + "px";
+
+      document.querySelector(".petalas").appendChild(petala);
+      setTimeout(() => petala.remove(), 12000);
+    }
+
+    setInterval(criarPetala, 500);
+
+    // 🤍 SEGREDO 1 — toque longo na última carta
+    let pressTimer;
+    const carta4 = document.getElementById("carta4");
+
+    carta4.addEventListener("touchstart", iniciarPress);
+    carta4.addEventListener("mousedown", iniciarPress);
+
+    carta4.addEventListener("touchend", cancelarPress);
+    carta4.addEventListener("mouseup", cancelarPress);
+    carta4.addEventListener("mouseleave", cancelarPress);
+
+    function iniciarPress() {
+      pressTimer = setTimeout(() => {
+        vibrar([400, 120, 400]);
+        document.getElementById("segredo").style.display = "block";
+      }, 1200);
+    }
+
+    function cancelarPress() {
+      clearTimeout(pressTimer);
+    }
+
+    function fecharSegredo() {
+      document.getElementById("segredo").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
